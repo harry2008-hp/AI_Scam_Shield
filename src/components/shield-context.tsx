@@ -12,6 +12,14 @@ export function isLocalOrigin() {
   return typeof window !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 }
 
+export function hasSupabaseConfig() {
+  return Boolean(import.meta.env['VITE_SUPABASE_URL'] && import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY']);
+}
+
+export function canUseLocalWorkspace() {
+  return isLocalOrigin() || !hasSupabaseConfig();
+}
+
 function readLocalReports(): Report[] {
   try {
     const raw = localStorage.getItem(LOCAL_REPORTS_KEY);
@@ -77,31 +85,44 @@ export function ShieldProvider({ children }: { children: ReactNode }) {
       setReports(readLocalReports());
       return;
     }
+    if (!hasSupabaseConfig()) return;
     try {
       setReports(await fetchReports());
     } catch { /* The history page provides a retry action. */ }
   }
 
   useEffect(() => {
-    const hasLocalAuth = isLocalOrigin() && (() => {
+    const hasLocalAuth = canUseLocalWorkspace() && (() => {
       try { return localStorage.getItem(LOCAL_AUTH_KEY) === '1'; } catch { return false; }
     })();
     if (hasLocalAuth) setLocalSignedIn(true);
 
-    void supabase.auth.getUser().then(({ data }) => {
-      setSupabaseUser(data.user);
+    if (!hasSupabaseConfig()) {
       setReady(true);
-    });
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
-        setSupabaseUser(session?.user || null);
-        if (event === 'SIGNED_OUT') {
-          setReports([]);
-          setResult(null);
+      return undefined;
+    }
+
+    try {
+      void supabase.auth.getUser().then(({ data }) => {
+        setSupabaseUser(data.user);
+        setReady(true);
+      }).catch(() => {
+        setReady(true);
+      });
+      const { data } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+          setSupabaseUser(session?.user || null);
+          if (event === 'SIGNED_OUT') {
+            setReports([]);
+            setResult(null);
+          }
         }
-      }
-    });
-    return () => data.subscription.unsubscribe();
+      });
+      return () => data.subscription.unsubscribe();
+    } catch {
+      setReady(true);
+      return undefined;
+    }
   }, []);
 
   useEffect(() => {
@@ -122,7 +143,7 @@ export function ShieldProvider({ children }: { children: ReactNode }) {
   }
 
   async function signOutUser() {
-    if (isLocalSession) {
+    if (isLocalSession || !hasSupabaseConfig()) {
       try { localStorage.removeItem(LOCAL_AUTH_KEY); } catch { /* Ignore storage errors. */ }
       setLocalSignedIn(false);
       setReports([]);
