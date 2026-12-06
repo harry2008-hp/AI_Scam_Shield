@@ -1,0 +1,8 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { Button } from '@/components/ui/button';
+import { RecentScans } from '@/components/dashboard';
+import { SignIn } from '@/components/app-shell';
+import { useShield } from '@/components/shield-context';
+import { RefreshCw, LockKeyhole } from 'lucide-react';
+export const Route = createFileRoute('/history')({ head: () => ({ meta: [{ title: 'Private Scan History — AI Scam Shield' }, { name: 'description', content: 'Review your previous AI Scam Shield risk reports without storing sensitive submitted messages.' }, { property: 'og:title', content: 'Private Scan History — AI Scam Shield' }, { property: 'og:description', content: 'Your private history of scam risk reports and safety recommendations.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }), component: HistoryPage });
+function HistoryPage() { const { user, refresh } = useShield(); return <><div className="page-heading"><div><div className="eyebrow">A RECORD OF YOUR SAFETY CHECKS</div><h1>Scan History</h1><p>{user ? 'Your latest 100 private reports. Original messages are never stored.' : 'Your current session’s reports. Sign in to keep them across visits.'}</p></div>{user && <Button variant="outline" onClick={refresh}><RefreshCw/>Refresh</Button>}</div>{!user && <section className="privacy-banner mb-8"><span className="privacy-banner-icon"><LockKeyhole/></span><div><h3>Your reports, just for you.</h3><p>Keep a private scan history without saving sensitive messages.</p></div><SignIn/></section>}<RecentScans full/></>; }

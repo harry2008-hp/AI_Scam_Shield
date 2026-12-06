@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { Awareness } from '@/components/awareness';
+export const Route = createFileRoute('/awareness')({ head: () => ({ meta: [{ title: 'Scam Awareness Centre — AI Scam Shield' }, { name: 'description', content: 'Learn to spot phishing, fake jobs, UPI fraud and social engineering. Find India cybercrime reporting guidance.' }, { property: 'og:title', content: 'Scam Awareness Centre — AI Scam Shield' }, { property: 'og:description', content: 'Practical fraud prevention guides and India’s 1930 cybercrime helpline.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }), component: Awareness });

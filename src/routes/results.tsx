@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { Results } from '@/components/results';
+export const Route = createFileRoute('/results')({ head: () => ({ meta: [{ title: 'Analysis Report — AI Scam Shield' }, { name: 'description', content: 'Review your scam risk assessment, suspicious indicators and recommended safety actions.' }, { property: 'og:title', content: 'Analysis Report — AI Scam Shield' }, { property: 'og:description', content: 'Understand the warning signs and choose safer next steps.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }), component: Results });

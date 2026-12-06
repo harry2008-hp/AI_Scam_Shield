@@ -1,0 +1,4 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { About } from '@/components/about';
+import cover from '@/assets/scam-shield-cover.asset.json';
+export const Route = createFileRoute('/about')({ head: () => ({ meta: [{ title: 'AI Scam Shield — Detect. Explain. Prevent.' }, { name: 'description', content: 'Meet AI Scam Shield, your explainable digital safety assistant for messages, emails, websites and offers.' }, { property: 'og:title', content: 'AI Scam Shield — Detect. Explain. Prevent.' }, { property: 'og:description', content: 'A practical, privacy-first digital safety assistant to help you understand and avoid scams.' }, { property: 'og:type', content: 'website' }, { property: 'og:image', content: cover.url }, { name: 'twitter:image', content: cover.url }, { name: 'twitter:card', content: 'summary_large_image' }] }), component: About });
